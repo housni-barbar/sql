@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك أسئلة إدارة قواعد البيانات - TIC_IIS303_F24</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #f97316;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), #0f172a);
+            color: white;
+            padding: 24px 30px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+        }
+
+        .setup-group {
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: right;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .setup-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            background: white;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background: #ea580c;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Quiz Screen */
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #0f172a;
+        }
+
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: Consolas, Monaco, monospace;
+            direction: ltr;
+            text-align: left;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: #14532d;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            color: #7f1d1d;
+        }
+
+        .feedback-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            background: #f8fafc;
+            border-right: 4px solid var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--border) 0%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>اختبار إدارة قواعد البيانات (Database Administration)</h1>
+        <p>بنك أسئلة شامل لجميع المحاضرات (S1 - S9) | مقرر TIC_IIS303_F24</p>
+    </div>
+
+    <div class="content">
+        <!-- Start Screen -->
+        <div id="start-screen" class="start-screen">
+            <h2>مرحباً بك في نظام الاختبارات التفاعلي</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">
+                يحتوي هذا الملف على <strong id="total-bank-count">0</strong> سؤالاً تغطي كامل محتوى الملف (S1 إلى S9). 
+                تظهر الأسئلة والخيارات بترتيب عشوائي ويتجدد الاختبار في كل مرة تبدأ فيها.
+            </p>
+
+            <div class="setup-group">
+                <label for="session-filter">اختر المحاضرة (النطاق):</label>
+                <select id="session-filter">
+                    <option value="ALL">جميع المحاضرات (S1 - S9) - الملف كاملاً</option>
+                    <option value="S1">S1: مقدمة في إدارة قواعد البيانات</option>
+                    <option value="S2">S2: أمن قواعد البيانات وآليات التحكم بالصلاحيات</option>
+                    <option value="S3">S3: متحولات النظام وإدارة كلمات المرور</option>
+                    <option value="S4">S4: إدارة كلمات المرور وتوسيع قدرات الخادم</option>
+                    <option value="S5">S5: التحكم بالوصول وإدارة الحسابات</option>
+                    <option value="S6">S6: أنواع الامتيازات في MySQL</option>
+                    <option value="S7">S7: الامتيازات الديناميكية، الوكيل، والأدوار (RBAC)</option>
+                    <option value="S8">S8: الأدوار الإلزامية، الكائنات المخزنة، والعروض</option>
+                    <option value="S9">S9: التدقيق الأمني في قواعد البيانات</option>
+                </select>
+
+                <label for="question-count">عدد الأسئلة في الاختبار:</label>
+                <select id="question-count">
+                    <option value="10">10 أسئلة</option>
+                    <option value="20" selected>20 سؤالاً</option>
+                    <option value="35">35 سؤالاً</option>
+                    <option value="ALL">جميع الأسئلة المتاحة</option>
+                </select>
+            </div>
+
+            <button class="btn btn-accent" onclick="startQuiz()">ابدأ اختبار جديد الآن</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="meta-info">
+                <span id="question-counter">السؤال 1 من 20</span>
+                <span id="session-badge" class="badge">S1</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div id="question-text" class="question-text"></div>
+            <div id="code-container" class="code-block hidden"></div>
+            <div id="options-list" class="options-list"></div>
+
+            <div id="feedback-box" class="feedback-box hidden"></div>
+
+            <div class="controls">
+                <button class="btn btn-outline" onclick="quitToMenu()">العودة للقائمة</button>
+                <button id="next-btn" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="result-screen hidden">
+            <h2>انتهى الاختبار!</h2>
+            <div id="score-circle" class="score-circle">
+                <div class="score-inner">
+                    <span id="score-percent">0%</span>
+                </div>
+            </div>
+            <p id="result-message" style="font-size: 1.15rem; font-weight: bold;"></p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="stat-total" style="color: var(--primary);">0</h3>
+                    <p>إجمالي الأسئلة</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-correct" style="color: var(--success);">0</h3>
+                    <p>إجابات صحيحة</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-wrong" style="color: var(--danger);">0</h3>
+                    <p>إجابات خاطئة</p>
+                </div>
+            </div>
+
+            <button class="btn btn-accent" onclick="startQuiz()">بدء اختبار عشوائي جديد</button>
+            <button class="btn btn-outline" style="margin-right: 10px;" onclick="quitToMenu()">تغيير الإعدادات</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// بنك الأسئلة الشامل (S1 إلى S9) المستخرج مباشرة من الملف المرفق
+const questionBank = [
+    // ================= S1: مقدمة في إدارة قواعد البيانات =================
+    {
+        session: "S1",
+        q: "ما هو النظام الذي يجمع بين الميزات العلائقية (Relational) والكائنية (Object-Oriented) مثل PostgreSQL؟",
+        options: ["ORDBMS", "RDBMS", "OODBMS", "DBMS"],
+        answer: 0,
+        exp: "ORDBMS (Object Relational DBMS) يجمع بين الميزات العلائقية والكائنية مثل PostgreSQL."
+    },
+    {
+        session: "S1",
+        q: "أي من التالي يُعد مثالاً على نظام إدارة قواعد بيانات كائني التوجه (OODBMS)؟",
+        options: ["ObjectDB", "MySQL", "Oracle", "SQL Server"],
+        answer: 0,
+        exp: "OODBMS يعتمد على الكائنات والوراثة والخصائص مثل ObjectDB."
+    },
+    {
+        session: "S1",
+        q: "إلى أي فرع من فروع لغة SQL تنتمي الأوامر (CREATE, ALTER, DROP)؟",
+        options: ["DDL - Data Definition Language", "DML - Data Manipulation Language", "DCL - Data Control Language", "TCL - Transaction Control Language"],
+        answer: 0,
+        exp: "تُستخدم DDL لتعريف بنية قاعدة البيانات (إنشاء/تعديل/حذف الجداول)."
+    },
+    {
+        session: "S1",
+        q: "ما هو الأمر الأساسي المستخدم في فرع DQL (Data Query Language) للاستعلام عن البيانات؟",
+        options: ["SELECT", "INSERT", "UPDATE", "GRANT"],
+        answer: 0,
+        exp: "DQL تُستعمل للاستعلام عن البيانات وأمرها الأساسي هو SELECT."
+    },
+    {
+        session: "S1",
+        q: "أي من الأوامر التالية يُستخدم ضمن لغة التحكم في المعاملات (TCL) لحفظ التغييرات نهائياً؟",
+        options: ["COMMIT", "ROLLBACK", "SAVEPOINT", "BEGIN TRANSACTION"],
+        answer: 0,
+        exp: "الأمر COMMIT يقوم بحفظ التغييرات التي تمت ضمن المعاملة (Transaction)."
+    },
+    {
+        session: "S1",
+        q: "في المثال التالي، ماذا يحدث بعد تنفيذ جميع الأوامر؟",
+        code: "BEGIN TRANSACTION;\nUPDATE employees SET department = 'Marketing' WHERE department = 'Sales';\nSAVEPOINT before_update;\nUPDATE employees SET department = 'IT' WHERE department = 'HR';\nROLLBACK TO SAVEPOINT before_update;\nCOMMIT;",
+        options: [
+            "يُحفظ تغيير Sales إلى Marketing فقط، ويتم التراجع عن تغيير HR إلى IT",
+            "يتم التراجع عن جميع التغييرات بالكامل",
+            "يُحفظ تغيير HR إلى IT فقط",
+            "يُحفظ كلا التغييرين في قاعدة البيانات"
+        ],
+        answer: 0,
+        exp: "ROLLBACK TO SAVEPOINT before_update يتراجع فقط عن الأوامر التي حدثت بعد نقطة الحفظ."
+    },
+
+    // ================= S2: أمن قواعد البيانات وآليات التحكم بالصلاحيات =================
+    {
+        session: "S2",
+        q: "في نموذج الأمن CIA Model، ماذا يعني عنصر السلامة (Integrity)؟",
+        options: [
+            "التأكد من أن البيانات دقيقة ومتسقة ولم تعدل بطريقة غير صحيحة",
+            "السماح فقط للمستخدمين المصرح لهم بالوصول إلى المعلومات",
+            "أن تكون البيانات متاحة للمستخدمين المصرح لهم عند الحاجة",
+            "تشفير البيانات المخزنة على القرص تلقائياً"
+        ],
+        answer: 0,
+        exp: "السرية (Confidentiality) تمنع الوصول غير المصرح، السلامة (Integrity) تضمن دقة واتساق البيانات، والتوفر (Availability) يضمن وصول البيانات عند الحاجة."
+    },
+    {
+        session: "S2",
+        q: "ما هو نوع التشفير الذي يقوم بتشفير تلقائي للبيانات المخزنة في القرص؟",
+        options: ["Transparent Data Encryption (TDE)", "Column-Level Encryption", "Hashing", "End-to-End Encryption"],
+        answer: 0,
+        exp: "TDE هو تشفير تلقائي للبيانات المخزنة في القرص."
+    },
+    {
+        session: "S2",
+        q: "ما هو نوع التشفير الذي يُعد أحادي الاتجاه ويُستخدم لحماية كلمات المرور؟",
+        options: ["Hashing", "Disk Encryption", "Application-Level Encryption", "TDE"],
+        answer: 0,
+        exp: "Hashing هو تشفير أحادي الاتجاه لحماية كلمات المرور."
+    },
+    {
+        session: "S2",
+        q: "في أنظمة التحكم بالوصول، ما هي العملية التي تحدد 'ما يمكن للمستخدم فعله داخل النظام'؟",
+        options: ["Authorization (التفويض)", "Authentication (المصادقة)", "Auditing (التدقيق)", "Hashing (التجزئة)"],
+        answer: 0,
+        exp: "Authentication للتحقق من هوية المستخدم، أما Authorization فلتحديد صلاحياته وما يمكنه فعله."
+    },
+    {
+        session: "S2",
+        q: "أي نوع من أنظمة التحكم بالوصول يحدد فيه المالك من يمكنه الوصول حسب رغبته؟",
+        options: ["DAC (Discretionary Access Control)", "MAC (Mandatory Access Control)", "RBAC (Role-Based Access Control)", "ABAC (Attribute-Based Access Control)"],
+        answer: 0,
+        exp: "في DAC يحدد المالك من يمكنه الوصول حسب رغبته، بينما في MAC تحدده سياسة مركزية صارمة."
+    },
+    {
+        session: "S2",
+        q: "في قيود الجداول (Constraints)، أي خيار يمنع التعديل أو الحذف إذا كان هناك بيانات مرتبطة في جدول آخر؟",
+        options: ["RESTRICT / NO ACTION", "CASCADE", "SET NULL", "UNIQUE"],
+        answer: 0,
+        exp: "RESTRICT / NO ACTION يمنع التعديل أو الحذف إذا كان هناك سجلات مرتبطة."
+    },
+    {
+        session: "S2",
+        q: "ما هي الحالة الصحيحة بخصوص Statement-level Trigger في MySQL وفقاً للملف؟",
+        options: [
+            "ينفذ مرة واحدة لكل عملية وهو غير مدعوم بعد في MySQL",
+            "ينفذ لكل صف يتم تغييره",
+            "يُستخدم فقط مع أوامر SELECT",
+            "هو النوع الوحيد المدعوم في MySQL"
+        ],
+        answer: 0,
+        exp: "Row-level Trigger ينفذ لكل صف يتغير، أما Statement-level Trigger فينفذ مرة واحدة لكل عملية وغير مدعوم بعد في MySQL."
+    },
+
+    // ================= S3: متحولات النظام وإدارة كلمات المرور =================
+    {
+        session: "S3",
+        q: "أين يتم تخزين قيم متحولات النظام الدائمة (Persisted Variables) في MySQL؟",
+        options: ["DATADIR/mysqld-auto.cnf", "mysql.user", "my.ini", "mysql.component"],
+        answer: 0,
+        exp: "تُحفظ الإعدادات التي يتم تعديلها بـ SET PERSIST في الملف DATADIR/mysqld-auto.cnf."
+    },
+    {
+        session: "S3",
+        q: "ما هو الأمر المستخدم لجعل الحد الأقصى للاتصالات 200 مع الاحتفاظ بهذا التغيير حتى بعد إعادة تشغيل السيرفر؟",
+        options: [
+            "SET PERSIST MAX_CONNECTIONS = 200;",
+            "SET GLOBAL MAX_CONNECTIONS = 200;",
+            "SET SESSION MAX_CONNECTIONS = 200;",
+            "SHOW GLOBAL VARIABLES;"
+        ],
+        answer: 0,
+        exp: "SET GLOBAL يزول عند إعادة التشغيل، أما SET PERSIST فيبقى محفوظاً."
+    },
+    {
+        session: "S3",
+        q: "ما هو الإجراء الذي يتم عند ضبط disconnect_on_expired_password = OFF في MySQL؟",
+        options: [
+            "وضع المستخدم في وضع الحماية (sandbox mode)",
+            "فصل الاتصال فوراً بالمستخدم (disconnect)",
+            "حذف حساب المستخدم تلقائياً",
+            "إلغاء سياسة انتهاء صلاحية كلمة المرور"
+        ],
+        answer: 0,
+        exp: "ON يعني فصل الاتصال، أما OFF فيعني وضعه في وضع الحماية (sandbox mode) للسماح له بإعادة تعيين الكلمة فقط."
+    },
+    {
+        session: "S3",
+        q: "أي أمر يُستخدم على مستوى مستخدم محدد لمنعه من إعادة استخدام آخر 5 كلمات مرور؟",
+        options: [
+            "ALTER USER 'testUser'@'localhost' PASSWORD HISTORY 5;",
+            "SET PERSIST password_history = 5;",
+            "ALTER USER 'testUser'@'localhost' PASSWORD EXPIRE INTERVAL 5 DAY;",
+            "ALTER USER 'testUser'@'localhost' PASSWORD REUSE INTERVAL 5 DAY;"
+        ],
+        answer: 0,
+        exp: "PASSWORD HISTORY 5 يمنع إعادة استخدام آخر 5 كلمات مرور سابقة لذلك المستخدم."
+    },
+
+    // ================= S4: إدارة كلمات المرور وتوسيع قدرات الخادم =================
+    {
+        session: "S4",
+        q: "ما هو الأمر الصحيح لتفعيل سياسة التحقق من كلمة المرور الحالية على مستوى مستخدم معين بشكل إلزامي؟",
+        options: [
+            "ALTER USER 'testUser'@'localhost' PASSWORD REQUIRE CURRENT;",
+            "ALTER USER 'testUser'@'localhost' PASSWORD REQUIRE CURRENT OPTIONAL;",
+            "SET PERSIST password_require_current = ON;",
+            "ALTER USER 'testUser'@'localhost' PASSWORD REQUIRE CURRENT DEFAULT;"
+        ],
+        answer: 0,
+        exp: "PASSWORD REQUIRE CURRENT يُلزم المستخدم بإدخال كلمة المرور القديمة عند تغييرها."
+    },
+    {
+        session: "S4",
+        q: "في ميزة دعم كلمتي مرور (Dual Password Support)، ما الأمر المستخدم لحذف كلمة المرور القديمة بعد تحديث التطبيقات؟",
+        options: [
+            "ALTER USER 'testUser'@'localhost' DISCARD OLD PASSWORD;",
+            "ALTER USER 'testUser'@'localhost' RETAIN CURRENT PASSWORD;",
+            "ALTER USER 'testUser'@'localhost' ACCOUNT UNLOCK;",
+            "RESET PERSIST password_history;"
+        ],
+        answer: 0,
+        exp: "RETAIN CURRENT PASSWORD يحتفظ بالقديمة، و DISCARD OLD PASSWORD يحذفها."
+    },
+    {
+        session: "S4",
+        q: "في خاصية تتبع تسجيل الدخول الفاشل، ماذا تعني القيمة UNBOUNDED للخاصية PASSWORD_LOCK_TIME؟",
+        options: [
+            "القفل دائم حتى يتدخل المدير لفتحه يدوياً",
+            "القفل لمدة يوم واحد فقط",
+            "تعطيل قفل الحساب",
+            "إعادة تعيين عدد المحاولات الفاشلة للصفر"
+        ],
+        answer: 0,
+        exp: "UNBOUNDED تعني أن القفل دائم حتى يتدخل المدير ويفتحه يدوياً بأمر ACCOUNT UNLOCK."
+    },
+    {
+        session: "S4",
+        q: "أين يتم تخزين معلومات المكونات (Components) المثبتة في خادم MySQL؟",
+        options: ["mysql.component", "mysql.user", "mysql.global_grants", "mysql.db"],
+        answer: 0,
+        exp: "المكونات التي يتم تثبيتها عبر INSTALL COMPONENT تُخزن في الجدول mysql.component."
+    },
+    {
+        session: "S4",
+        q: "في مكون التحقق من قوة كلمة المرور (component_validate_password)، أي مستوى يشترط وجود حرف كبير وصغير ورقم ورمز خاص؟",
+        options: ["MEDIUM", "LOW", "STRONG", "DEFAULT"],
+        answer: 0,
+        exp: "LOW يتحقق من الطول فقط، MEDIUM يشترط حرف كبير وصغير ورقم ورمز خاص، STRONG يضيف التحقق من ملف القاموس."
+    },
+
+    // ================= S5: التحكم بالوصول وإدارة الحسابات =================
+    {
+        session: "S5",
+        q: "أي من المصطلحات التالية يمثل الكيان الذي يحاول الوصول إلى البيانات (مثل مستخدم أو تطبيق)؟",
+        options: ["Subject (الفاعل)", "Object (الكائن)", "Access Right (حق الوصول)", "ACL"],
+        answer: 0,
+        exp: "Subject هو الفاعل (مستخدم/تطبيق)، و Object هو المورد الذي نريد حمايته (جدول، عمود، ملف)."
+    },
+    {
+        session: "S5",
+        q: "ما هي طريقة تمثيل التحكم بالوصول التي تربط كل مستخدم (Subject) بقائمة الكائنات التي يمكنه الوصول إليها؟",
+        options: ["Capability Lists (قوائم الإمكانيات)", "ACLs (قوائم التحكم بالوصول)", "Authorization Table", "RBAC"],
+        answer: 0,
+        exp: "ACLs تربط كل كائن بقائمة المستخدمين، أما Capability Lists فتربط كل مستخدم بقائمة الكائنات."
+    },
+    {
+        session: "S5",
+        q: "ما فائدة إضافة البند WITH GRANT OPTION عند تنفيذ الأمر GRANT؟",
+        options: [
+            "تسمح للمستخدم بمنح نفس الصلاحيات لمستخدمين آخرين",
+            "تسمح للمستخدم بإلغاء الصلاحيات من المدير",
+            "تجعل الصلاحيات مؤقتة تنتهي عند تسجيل الخروج",
+            "تمنع وراثة القيود الجزئية"
+        ],
+        answer: 0,
+        exp: "WITH GRANT OPTION تمنح المستخدم القدرة على تمرير ومنح الصلاحية التي يملكها لآخرين."
+    },
+    {
+        session: "S5",
+        q: "ما هي القيمة الافتراضية لمتغير الإلغاء الجزئي (partial_revokes) في MySQL؟",
+        options: ["OFF", "ON", "DEFAULT", "NONE"],
+        answer: 0,
+        exp: "بشكل افتراضي partial_revokes = OFF، ولتفعيله نستخدم SET PERSIST partial_revokes = ON;."
+    },
+    {
+        session: "S5",
+        q: "أي من الامتيازات الشائعة يُستخدم لتعريف مفاتيح أجنبية (Foreign Keys) تشير إلى جداول أخرى؟",
+        options: ["REFERENCES", "INSERT", "UPDATE", "SELECT"],
+        answer: 0,
+        exp: "الامتياز REFERENCES يسمح بتعريف مفاتيح أجنبية تشير إلى جداول أخرى."
+    },
+
+    // ================= S6: أنواع الامتيازات في MySQL =================
+    {
+        session: "S6",
+        q: "أي جدول من جداول الامتيازات (Grant Tables) يخزن الامتيازات الديناميكية المسجلة عالمياً؟",
+        options: ["mysql.global_grants", "mysql.user", "mysql.db", "mysql.tables_priv"],
+        answer: 0,
+        exp: "mysql.global_grants يخزن الامتيازات الديناميكية المسجلة عالمياً."
+    },
+    {
+        session: "S6",
+        q: "أي من الخصائص التالية تنطبق على الامتيازات الديناميكية (Dynamic Privileges)؟",
+        options: [
+            "تطبق عالمياً فقط (Global Scope) وقابلة للتعديل أثناء التشغيل",
+            "تطبق على مستوى العمود فقط",
+            "لا يمكن تسجيلها أو إلغاؤها دون إعادة تشغيل الخادم",
+            "تُخزن في جدول mysql.columns_priv"
+        ],
+        answer: 0,
+        exp: "الامتيازات الديناميكية قابلة للتسجيل والإلغاء أثناء التشغيل (Runtime) وتطبق عالمياً فقط."
+    },
+    {
+        session: "S6",
+        q: "ما هو الأمر المستخدم لعرض قائمة بجميع أنواع الامتيازات المدعومة في الخادم؟",
+        options: ["SHOW PRIVILEGES;", "FLUSH PRIVILEGES;", "SHOW GRANTS;", "SHOW VARIABLES;"],
+        answer: 0,
+        exp: "SHOW PRIVILEGES يعرض جميع الامتيازات المتاحة، أما FLUSH PRIVILEGES فيعيد تحميل جداول الصلاحيات في الذاكرة."
+    },
+    {
+        session: "S6",
+        q: "ماذا ينص مبدأ الحد الأدنى من الصلاحيات (Least Privilege Principle)؟",
+        options: [
+            "منح المستخدم فقط الصلاحيات الضرورية لمهامه، لا أكثر",
+            "منح جميع المستخدمين صلاحية GRANT OPTION",
+            "منع جميع المستخدمين من الوصول إلى الجداول",
+            "استخدام الامتياز SUPER بدلاً من الامتيازات الديناميكية"
+        ],
+        answer: 0,
+        exp: "مبدأ Least Privilege يهدف لتقليل المخاطر بمنح المستخدم أقل قدر ضروري من الصلاحيات لإنجاز عمله."
+    },
+
+    // ================= S7: الامتيازات الديناميكية، الوكيل، والأدوار =================
+    {
+        session: "S7",
+        q: "ما هو الامتياز الديناميكي الذي يسمح للمستخدم بتغيير المتغيرات العامة في الخادم (SET GLOBAL / SET PERSIST)؟",
+        options: ["SYSTEM_VARIABLES_ADMIN", "APPLICATION_PASSWORD_ADMIN", "BINLOG_ADMIN", "SYSTEM_USER"],
+        answer: 0,
+        exp: "SYSTEM_VARIABLES_ADMIN يسمح بتغيير المتغيرات العامة، ومن يمتلكه يمتلك تلقائياً SESSION_VARIABLES_ADMIN."
+    },
+    {
+        session: "S7",
+        q: "عند إنشاء مستخدم وكيل (Proxy User)، ما المكون الذي يُستخدم لمنع المستخدم الأصلي (Proxied User) من تسجيل الدخول المباشر؟",
+        options: ["mysql_no_login", "caching_sha2_password", "component_validate_password", "SUPER"],
+        answer: 0,
+        exp: "IDENTIFIED WITH mysql_no_login يمنع الاتصال المباشر بالمستخدم الأصلي."
+    },
+    {
+        session: "S7",
+        q: "ما هو الامتياز الذي أصبح مهملاً (deprecated) منذ MySQL 8.0 وتم استبداله بامتيازات ديناميكية محددة؟",
+        options: ["SUPER", "SYSTEM_USER", "REFERENCES", "EXECUTE"],
+        answer: 0,
+        exp: "امتياز SUPER أصبح مهملاً منذ MySQL 8.0 لأنه واسع جداً ويمنح صلاحيات خطيرة."
+    },
+    {
+        session: "S7",
+        q: "ما هو الأمر المستخدم للتحقق من الأدوار النشطة حالياً داخل الجلسة في MySQL؟",
+        options: ["SELECT CURRENT_ROLE();", "SET ROLE ALL;", "SET ROLE DEFAULT;", "SHOW PRIVILEGES;"],
+        answer: 0,
+        exp: "SELECT CURRENT_ROLE(); يعرض الأدوار النشطة، وإذا كانت NONE فلا يوجد دور نشط حالياً."
+    },
+
+    // ================= S8: الأدوار الإلزامية، الكائنات المخزنة، والعروض =================
+    {
+        session: "S8",
+        q: "أي من القيود التالية صحيحة بخصوص الأدوار الإلزامية المعرفة في المتغير mandatory_roles؟",
+        options: [
+            "لا يمكن إدراج دور يملك الامتياز SYSTEM_USER ولا يمكن حذف أي دور مذكور داخله",
+            "يمكن حذف الأدوار الإلزامية مباشرة بأمر DROP ROLE",
+            "يتم منحها يدوياً لكل مستخدم جديد",
+            "لا تعمل عند تسجيل الدخول أبداً"
+        ],
+        answer: 0,
+        exp: "لا يمكن إدراج دور يملك SYSTEM_USER ضمن mandatory_roles، ولا يمكن إلغاء أو حذف دور مذكور داخله."
+    },
+    {
+        session: "S8",
+        q: "في التحكم بالوصول إلى الكائنات المخزنة، ما هو السياق الأمني الافتراضي (SQL SECURITY)؟",
+        options: ["DEFINER", "INVOKER", "ADMIN", "SYSTEM"],
+        answer: 0,
+        exp: "السياق الافتراضي هو SQL SECURITY DEFINER، أي يُنفذ بصلاحيات منشئ الكائن."
+    },
+    {
+        session: "S8",
+        q: "ماذا يحتاج المستخدم الذي يستدعي إجراءً مخزناً (Procedure) يعمل بسياق SQL SECURITY INVOKER؟",
+        options: [
+            "صلاحية EXECUTE على الإجراء بالإضافة إلى صلاحية SELECT على الجدول المستخدم داخله",
+            "صلاحية EXECUTE على الإجراء فقط",
+            "صلاحية SET_USER_ID فقط",
+            "لا يحتاج لأي صلاحية"
+        ],
+        answer: 0,
+        exp: "في سياق INVOKER يتم التنفيذ بصلاحيات المستدعي، لذا يجب أن يمتلك EXECUTE على الإجراء وصلاحية على الجداول."
+    },
+    {
+        session: "S8",
+        q: "ماذا يُطلق على الكائن المخزن الذي يحمل DEFINER يشير إلى حساب لم يعد موجوداً في قاعدة البيانات؟",
+        options: ["Orphan Stored Object (كائن مخزن يتيم)", "Proxy Object", "Mandatory Role", "Fine-Grained View"],
+        answer: 0,
+        exp: "الكائن المخزن اليتيم (Orphan Stored Object) يشير إلى حساب DEFINER محذوف أو غير موجود."
+    },
+    {
+        session: "S8",
+        q: "ما الفائدة من استخدام البند WITH CHECK OPTION عند إنشاء عرض (View)؟",
+        options: [
+            "يمنع إدخال أو تحديث أي صف عبر العرض لا يطابق شرط العرض (WHERE)",
+            "يسمح بإدخال أي قيمة حتى لو لم تظهر في العرض",
+            "يخفي الأعمدة من جميع المستخدمين",
+            "يقوم بتشفير بيانات الجدول الأساسي"
+        ],
+        answer: 0,
+        exp: "مع WITH CHECK OPTION يفشل الإدخال (Error 1369) إذا لم تحقق القيمة شرط العرض."
+    },
+
+    // ================= S9: التدقيق الأمني في قواعد البيانات =================
+    {
+        session: "S9",
+        q: "ما هو نوع التدقيق الذي يُجرى لتلبية معايير صناعية محددة مثل GDPR وغالباً من جهات خارجية؟",
+        options: ["Formal Audit (تدقيق رسمي)", "Informal Audit (تدقيق غير رسمي)", "Internal Audit (تدقيق داخلي)", "Manual Audit (تدقيق يدوي)"],
+        answer: 0,
+        exp: "التدقيق الرسمي (Formal Audit) يُجرى لتلبية معايير وقوانين محددة مثل GDPR."
+    },
+    {
+        session: "S9",
+        q: "ماذا يحتوي سجل التدقيق (Audit Log)؟",
+        options: [
+            "سجل زمني (chronological record) لجميع الأحداث أو الأنشطة التي تم تدقيقها",
+            "قائمة بكلمات المرور غير المشفرة",
+            "إعدادات متحولات النظام فقط",
+            "نسخة احتياطية كاملة من الجداول"
+        ],
+        answer: 0,
+        exp: "Audit Log هو سجل زمني لجميع الأحداث والأنشطة التي تم تدقيقها."
+    },
+    {
+        session: "S9",
+        q: "في التطبيق العملي لتدقيق عمليات تسجيل الدخول إلى خادم MySQL، ما هو المتغير الذي يُضبط لتنفيذ الإجراء تلقائياً عند كل اتصال جديد؟",
+        options: ["init_connect", "mandatory_roles", "partial_revokes", "activate_all_roles_on_login"],
+        answer: 0,
+        exp: "الأمر SET PERSIST init_connect = \"CALL audit.audit_Login()\"; يستدعي الإجراء تلقائياً عند كل اتصال."
+    },
+    {
+        session: "S9",
+        q: "في جدول تدقيق التغييرات audit_grades في المثال العملي، ما نوع البيانات المستخدم لتخزين old_row_data و new_row_data؟",
+        options: ["JSON", "VARCHAR(60)", "ENUM", "TIMESTAMP"],
+        answer: 0,
+        exp: "تم تعريف old_row_data و new_row_data من النوع JSON لتخزين بيانات الصف قبل وبعد التغيير."
+    }
+];
+
+let currentQuizQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+document.getElementById('total-bank-count').textContent = questionBank.length;
+
+// خوارزمية Fisher-Yates لخلط المصفوفة عشوائياً
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function startQuiz() {
+    const sessionFilter = document.getElementById('session-filter').value;
+    const countFilter = document.getElementById('question-count').value;
+
+    let pool = sessionFilter === 'ALL' 
+        ? questionBank 
+        : questionBank.filter(item => item.session === sessionFilter);
+
+    // خلط الأسئلة عشوائياً
+    pool = shuffleArray(pool);
+
+    if (countFilter !== 'ALL') {
+        const limit = parseInt(countFilter);
+        pool = pool.slice(0, Math.min(limit, pool.length));
+    }
+
+    // تجهيز الأسئلة مع خلط الخيارات عشوائياً في كل محاولة
+    currentQuizQuestions = pool.map(qObj => {
+        const correctText = qObj.options[qObj.answer];
+        const shuffledOptions = shuffleArray(qObj.options);
+        return {
+            ...qObj,
+            displayOptions: shuffledOptions,
+            correctIndex: shuffledOptions.indexOf(correctText)
+        };
+    });
+
+    currentIndex = 0;
+    score = 0;
+
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = currentQuizQuestions[currentIndex];
+    const total = currentQuizQuestions.length;
+
+    document.getElementById('question-counter').textContent = `السؤال ${currentIndex + 1} من ${total}`;
+    document.getElementById('session-badge').textContent = q.session;
+    document.getElementById('progress-bar').style.width = `${((currentIndex) / total) * 100}%`;
+
+    document.getElementById('question-text').textContent = q.q;
+
+    const codeContainer = document.getElementById('code-container');
+    if (q.code) {
+        codeContainer.textContent = q.code;
+        codeContainer.classList.remove('hidden');
+    } else {
+        codeContainer.classList.add('hidden');
+    }
+
+    const optionsList = document.getElementById('options-list');
+    optionsList.innerHTML = '';
+
+    q.displayOptions.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = optText;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsList.appendChild(btn);
+    });
+
+    document.getElementById('feedback-box').classList.add('hidden');
+    document.getElementById('next-btn').classList.add('hidden');
+}
+
+function selectAnswer(selectedIdx, selectedBtn) {
+    const q = currentQuizQuestions[currentIndex];
+    const buttons = document.querySelectorAll('.option-btn');
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selectedIdx === q.correctIndex) {
+        selectedBtn.classList.add('correct');
+        score++;
+    } else {
+        selectedBtn.classList.add('wrong');
+        buttons[q.correctIndex].classList.add('correct');
+    }
+
+    const feedbackBox = document.getElementById('feedback-box');
+    feedbackBox.innerHTML = `<strong>توضيح:</strong> ${q.exp}`;
+    feedbackBox.classList.remove('hidden');
+
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.textContent = currentIndex === currentQuizQuestions.length - 1 ? 'عرض النتيجة النهائية' : 'السؤال التالي';
+    nextBtn.classList.remove('hidden');
+}
+
+function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQuizQuestions.length) {
+        renderQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+
+    const total = currentQuizQuestions.length;
+    const percent = Math.round((score / total) * 100);
+
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-correct').textContent = score;
+    document.getElementById('stat-wrong').textContent = total - score;
+    document.getElementById('score-percent').textContent = `${percent}%`;
+
+    const circle = document.getElementById('score-circle');
+    const color = percent >= 80 ? '#16a34a' : (percent >= 50 ? '#f97316' : '#dc2626');
+    circle.style.background = `conic-gradient(${color} ${percent}%, #e2e8f0 ${percent}%)`;
+
+    let msg = "";
+    if (percent >= 90) msg = "ممتاز! إتقان رائع لمادة إدارة قواعد البيانات.";
+    else if (percent >= 75) msg = "جيد جداً! أداء قوي ومتمكن من معظم المفاهيم.";
+    else if (percent >= 50) msg = "جيد، لكن يُنصح بمراجعة بعض المحاضرات لرفع النتيجة.";
+    else msg = "حاول مجدداً بعد مراجعة المحاضرات المرفقة.";
+
+    document.getElementById('result-message').textContent = msg;
+}
+
+function quitToMenu() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
